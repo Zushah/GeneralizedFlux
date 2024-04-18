@@ -1,0 +1,156 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem*{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem*{background}{Background}
+\newtheorem*{setup}{Setup}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcounter{step}
+\newcommand{\step}[1]{\par\medskip\noindent\refstepcounter{step}\textbf{Step \thestep.} \emph{#1.}\enspace}
+\newcommand{\F}{\mathbf{F}}
+\newcommand{\N}{\mathbf{N}}
+\newcommand{\e}{\mathbf{e}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\bt}{\mathbf{t}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\n}{\hat{\mathbf{n}}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+
+\title{The flux of a vector field through a parameterized surface in $\R^n$}
+\author{\url{https://github.com/Zushah/GeneralizedFlux}}
+\date{Written April 18, 2023\\[2pt]Rewritten April 18, 2024\endgraf}
+
+\begin{document}
+\maketitle
+
+\begin{background}
+The flux of a vector field $\F$ through a surface $S$ in $\R^3$ measures how much of $\F$ passes through $S$. Only the part of $\F$ perpendicular to the surface contributes, so the flux is the integral of $\F \cdot \n$ over $S$, where $\n$ is a unit normal vector. To compute it, we parameterize $S$ by a function $\varphi(u_1, u_2)$. The partial derivatives $\partial_1\varphi$ and $\partial_2\varphi$ are tangent to $S$, their cross product is perpendicular to both of them, and the length of that cross product is the area of the parallelogram that they span. This gives the familiar formula
+\begin{equation}\label{eq:calc}
+    \int_S \F \cdot \n \,dS = \int_U \F(\varphi(u)) \cdot (\partial_1\varphi \times \partial_2\varphi) \,du .
+\end{equation}
+There is also a version one dimension lower. A curve $\varphi(t) = (x(t), y(t))$ in $\R^2$ has the tangent vector $(x', y')$. Rotating it clockwise by $90^\circ$ gives the normal vector $(y', -x')$, which has the same length $\sqrt{(x')^2 + (y')^2}$ that appears in the arc length formula. So the flux of $\F = (F_1, F_2)$ through the curve is $\int_U (F_1y' - F_2x') \,dt$.
+
+What about $\R^4$, or $\R^n$ in general? Here a ``surface'' has dimension $n - 1$, which is one less than the space around it, just as a curve does in $\R^2$ and an ordinary surface does in $\R^3$. It therefore has $n-1$ parameters and $n-1$ tangent vectors, but the cross product only accepts two vectors in $\R^3$. The way around this is that both integrands above are determinants:
+\[
+    F_1y' - F_2x' = \det\begin{bmatrix} F_1 & x' \\ F_2 & y' \end{bmatrix},\qquad
+    \F \cdot (\partial_1\varphi \times \partial_2\varphi) = \det[\, \F \mid \partial_1\varphi \mid \partial_2\varphi \,].
+\]
+(The second one is the scalar triple product.) In $\R^n$, the vector $\F$ and the $n-1$ partial derivatives make $n$ columns of height $n$, which is a square matrix, so the same determinant makes sense in every dimension. The theorem below says that it always gives the flux.
+\end{background}
+
+\begin{setup}
+Let $n \ge 2$. A surface $S \subset \R^n$ is parameterized by a $C^1$ map $\varphi \colon U \to \R^n$ (meaning that its partial derivatives exist and are continuous), where $U \subset \R^{n-1}$, and $\F$ is a continuous vector field on $S$. At each $u \in U$ write
+\[
+    \bt_j = \partial_j\varphi(u) \quad (1 \le j \le n-1),\qquad
+    J = [\, \bt_1 \mid \cdots \mid \bt_{n-1} \,],\qquad
+    G = J^\T J .
+\]
+So $J = D\varphi(u)$ is the $n \times (n-1)$ matrix whose columns are the tangent vectors $\bt_j$, and $G$ is the $(n-1) \times (n-1)$ matrix of their dot products, $G_{ij} = \bt_i \cdot \bt_j$.
+
+Assume that $\bt_1, \dots, \bt_{n-1}$ are linearly independent, so that the surface really is $(n-1)$-dimensional at each point. The vectors perpendicular to all of them then form a line, so there are exactly two unit normals, which point in opposite directions. Let $\n$ be the one with $\det[\, \n \mid J \,] > 0$. The flux of $\F$ through $S$ is defined by
+\[
+    \int_S \F \cdot \n \,dS = \int_U \F(\varphi(u)) \cdot \n(u) \,\sqrt{\det G(u)} \,du,
+\]
+where $dS = \sqrt{\det G} \,du$ is the usual area element.
+
+This is the same area element as in calculus. For $n = 2$, $G$ is the single number $\varphi' \cdot \varphi'$, so $\sqrt{\det G} = \norm{\varphi'}$, which gives arc length. For $n = 3$, $\det G = \norm{\bt_1}^2\norm{\bt_2}^2 - (\bt_1 \cdot \bt_2)^2 = \norm{\bt_1 \times \bt_2}^2$, so $\sqrt{\det G}$ is the area of the parallelogram spanned by $\bt_1$ and $\bt_2$.
+\end{setup}
+
+\begin{theorem}
+\[
+    \int_S \F \cdot \n \,dS = \int_U \det \bigl[\,\F(\varphi(u)) \mid \partial_1\varphi(u) \mid \cdots\mid \partial_{n-1}\varphi(u) \,\bigr] \,du .
+\]
+\end{theorem}
+
+\begin{proof}
+The plan is to build a vector $\N$ that does the job of the cross product in $\R^n$. Step 1 shows that $\N$ is perpendicular to the surface, Step 2 shows that its length is the area element, and Step 3 puts these together.
+
+Fix $u \in U$, and define the generalized cross product $\N \in \R^n$ of $\bt_1, \dots, \bt_{n-1}$ by
+\[
+    \N_i = \det[\, \e_i \mid J \,],\qquad
+    i = 1, \dots, n ,
+\]
+where $\e_i$ is the $i$th standard basis vector, with a $1$ in position $i$ and zeros elsewhere.
+
+\step{$\bv \cdot \N = \det[\, \bv \mid J \,]$ for every $\bv \in \R^n$, and $\N \perp \bt_j$ for every $j$} Any vector can be written in terms of its components as $\bv = v_1\e_1 + \cdots + v_n\e_n$. The determinant is linear in its first column, so sums and scalar multiples can be moved in and out of that column:
+\[
+    \bv \cdot \N = \sum_{i=1}^n v_i \det[\, \e_i \mid J \,] = \det\Bigl[\, \sum_{i=1}^n v_i \e_i \Bigm| J \,\Bigr] = \det[\, \bv \mid J \,].
+\]
+Now take $\bv = \bt_j$. Since $\bt_j$ is already a column of $J$, the matrix $[\, \bt_j \mid J \,]$ has two equal columns, so its determinant is zero. So $\bt_j \cdot \N = 0$, which says that $\N$ is perpendicular to every tangent vector.
+
+\step{$\norm{\N} = \sqrt{\det G}$, and $\N \ne 0$}
+We first check that $\N \ne 0$, because we will divide by its length. Since $\bt_1, \dots, \bt_{n-1}$ are linearly independent, some $\bv \in \R^n$ extends them to a basis of $\R^n$. A square matrix whose columns form a basis has a nonzero determinant, so $\bv \cdot \N = \det[\, \bv \mid J \,] \ne 0$. That would be impossible if $\N$ were zero, so $\N \ne 0$.
+
+Next, let $M = [\, \N \mid J \,]$, which is an $n \times n$ matrix. The entries of $M^\T M$ are the dot products of the columns of $M$ with each other. By Step 1, $\N$ has dot product zero with every column of $J$, or in other words $J^\T \N = 0$, so
+\[
+    M^\T M = \begin{bmatrix}\N \cdot \N & \N^\T J \\ J^\T \N & J^\T J\end{bmatrix} = \begin{bmatrix}\norm{\N}^2 & 0 \\ 0 & G\end{bmatrix}.
+\]
+We take the determinant of both sides. On the left, $\det(M^\T M) = \det(M^\T)\det(M) = (\det M)^2$, because a matrix and its transpose have the same determinant. On the right, the determinant of a block diagonal matrix is the product of the determinants of its blocks. Hence $(\det M)^2 = \norm{\N}^2 \det G$. We can also find $\det M$ directly, since Step 1 with $\bv = \N$ gives $\det M = \N \cdot \N = \norm{\N}^2$. Therefore $\norm{\N}^4 = \norm{\N}^2 \det G$. Dividing by $\norm{\N}^2 \ne 0$ gives $\norm{\N}^2 = \det G$, and taking square roots gives $\norm{\N} = \sqrt{\det G}$.
+
+\step{$\n \,\sqrt{\det G} = \N$} By Step 1, $\N$ is perpendicular to every $\bt_j$. The vectors with this property form a line, and $\n$ is a unit vector on that line, so $\n = \pm \N / \norm{\N}$. To find the sign, we use Step 1 with $\bv = \n$, which gives $\n \cdot \N = \det[\, \n \mid J \,]$. This is positive because of how we chose $\n$, so $\n$ and $\N$ point in the same direction and the sign is $+$. By Step 2, $\norm{\N} = \sqrt{\det G}$, so $\n = \N / \sqrt{\det G}$, which is what we claimed.
+
+\medskip\noindent
+Finally, we combine Step 3 with Step 1 for $\bv = \F(\varphi(u))$. At every $u \in U$ we have
+\[
+    \F(\varphi(u)) \cdot \n \,\sqrt{\det G} = \F(\varphi(u)) \cdot \N = \det[\, \F(\varphi(u)) \mid J \,].
+\]
+The left side is the integrand for the flux, so integrating over $U$ proves the theorem.
+\end{proof}
+
+\begin{remark}
+For $n = 3$, expanding $\N_i = \det[\, \e_i \mid \bt_1 \mid \bt_2 \,]$ gives us $\N = \partial_1\varphi \times \partial_2\varphi$, so the theorem becomes \eqref{eq:calc}. For $n = 2$, we get $\N = (y', -x')$ and the formula $\int_U (F_1y' - F_2x') \,dt$.
+\end{remark}
+
+\begin{remark}
+Exchanging two parameters exchanges two columns and changes the sign of the determinant. This is the choice of orientation, as it replaces $\n$ by $-\n$. A curve in $\R^2$ has only one parameter, so there we travel along the curve backwards instead.
+\end{remark}
+
+\begin{remark}
+Here is the same example in $\R^2$, $\R^3$, and $\R^4$. Let $\F(\x) = \x$, which points away from the origin, and let $S$ be the circle, sphere, or hypersphere of radius $R$ around the origin. Let $0 < \alpha, \beta < \pi$ and $0 < \gamma < 2\pi$, which only misses a set of measure zero. Since $\F(\varphi) = \varphi$, the first column of each matrix is $\varphi$ itself. We write $c$ and $s$ for cosine and sine and factor $R$ out of every column.
+
+\smallskip\noindent In two dimensions, let $\varphi(\gamma) = R\,(\cos\gamma,\, \sin\gamma)$. Then
+\[
+    \int_S \F \cdot \n \,dS =
+    \int_0^{2\pi} R^2 \det\begin{bmatrix}
+        c_\gamma & -s_\gamma \\
+        s_\gamma & c_\gamma
+    \end{bmatrix} d\gamma =
+    \int_0^{2\pi} R^2 \,d\gamma =
+    2\pi R^2 .
+\]
+
+\noindent In three dimensions, let $\varphi(\beta, \gamma) = R\,(\cos\beta,\, \sin\beta\cos\gamma,\, \sin\beta\sin\gamma)$. Then
+\[
+    \int_S \F \cdot \n \,dS =
+    \int_0^{2\pi} \!\!\int_0^\pi R^3 \det\begin{bmatrix}
+        c_\beta & -s_\beta & 0 \\
+        s_\beta c_\gamma & c_\beta c_\gamma & -s_\beta s_\gamma \\
+        s_\beta s_\gamma & c_\beta s_\gamma & s_\beta c_\gamma
+    \end{bmatrix} d\beta \,d\gamma =
+    \int_0^{2\pi} \!\!\int_0^\pi R^3\sin\beta \,d\beta \,d\gamma =
+    4\pi R^3 .
+\]
+
+\noindent In four dimensions, let $\varphi(\alpha, \beta, \gamma) = R\,(\cos\alpha,\, \sin\alpha\cos\beta,\, \sin\alpha\sin\beta\cos\gamma,\, \sin\alpha\sin\beta\sin\gamma)$. Then
+\begin{align*}
+    \int_S \F \cdot \n \,dS &=
+    \int_0^{2\pi} \!\!\int_0^\pi \!\!\int_0^\pi R^4 \det\begin{bmatrix}
+        c_\alpha & -s_\alpha & 0 & 0 \\
+        s_\alpha c_\beta & c_\alpha c_\beta & -s_\alpha s_\beta & 0 \\
+        s_\alpha s_\beta c_\gamma & c_\alpha s_\beta c_\gamma & s_\alpha c_\beta c_\gamma & -s_\alpha s_\beta s_\gamma \\
+        s_\alpha s_\beta s_\gamma & c_\alpha s_\beta s_\gamma & s_\alpha c_\beta s_\gamma & s_\alpha s_\beta c_\gamma
+    \end{bmatrix} d\alpha \,d\beta \,d\gamma \\ &=
+    \int_0^{2\pi} \!\!\int_0^\pi \!\!\int_0^\pi R^4\sin^2\!\alpha\,\sin\beta \,d\alpha \,d\beta \,d\gamma =
+    2\pi^2 R^4 .
+\end{align*}
+Note that $\F$ points along $\n$ and has length $R$ on $S$, so the flux is $R$ times the size of $S$, which is $2\pi R$ (circumference), $4\pi R^2$ (area), and $2\pi^2 R^3$ (volume).
+\end{remark}
+
+\end{document}

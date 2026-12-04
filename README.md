@@ -14,7 +14,7 @@ Here $`dS = \sqrt{\det(D\varphi^\mathsf{T} D\varphi)} \, du`$ is the area elemen
 
 ## Repository
 
-1. `python --version` to confirm that [Python](https://www.python.org/) is installed, `tectonic --version` to confirm that [Tectonic](https://tectonic-typesetting.github.io/) is installed, `make --version` to confirm that [Make](https://www.gnu.org/software/make/) is installed, and `git --version` to confirm that [Git](https://git-scm.com/) is installed.
+1. `python --version` to confirm that [Python](https://www.python.org/) is installed, `lean --version` to confirm that [Lean](https://lean-lang.org/) is installed, `tectonic --version` to confirm that [Tectonic](https://tectonic-typesetting.github.io/) is installed, `make --version` to confirm that [Make](https://www.gnu.org/software/make/) is installed, and `git --version` to confirm that [Git](https://git-scm.com/) is installed.
 2. `git clone https://github.com/Zushah/GeneralizedFlux.git` to download the code.
 3. `cd GeneralizedFlux` to enter the repo folder.
 4. `python -m venv .venv` to create a virtual environment.
@@ -22,8 +22,10 @@ Here $`dS = \sqrt{\det(D\varphi^\mathsf{T} D\varphi)} \, du`$ is the area elemen
 6. `python -m pip install -e .` to install Numpy and Sympy in the virtual environment.
 7. `python python/verify_symbolic.py; python python/verify_numeric.py` (Windows) or `make python` (MacOS/Linux) to run the symbolic and numeric checks.
 8. `tectonic latex/proof.tex` (Windows) or `make latex` (MacOS/Linux) to compile `./latex/proof.tex` into `./latex/proof.pdf`.
-9. `make all` (MacOS/Linux) to run steps 7 and 8 together.
+9. `cd lean; lake exe cache get; cd ..` (Windows) or `make lean-cache` (MacOS/Linux) to download a prebuilt Mathlib (a few gigabytes only needed once).
+10. `cd lean; lake build; lake env lean ../scripts/axioms.lean; cd ..` (Windows) or `make lean` (MacOS/Linux) to check the Lean proof.
+11. `make all` (MacOS/Linux) to run steps 7, 8, and 10 together after the first time.
 
 ## License
 
-[Apache 2.0](https://github.com/Zushah/GeneralizedFlux/blob/main/LICENSE.md) © 2023-2024 [Zushah](https://github.com/Zushah).
+[Apache 2.0](https://github.com/Zushah/GeneralizedFlux/blob/main/LICENSE.md) © 2023-2026 [Zushah](https://github.com/Zushah).
